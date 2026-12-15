@@ -16,12 +16,10 @@ jobs:
     steps:
       - name: Build data-service-generator Changelog (simulates mikepenz/release-changelog-builder-action@v4)
         id: changelog
-        env:
-          EVENT_PATH: "$GITHUB_EVENT_PATH"
         run: |
           # External-contributor controlled PR title flows into the changelog output,
           # exactly as "#{{TITLE}}" in the upstream pr_template does.
-          title=$(jq -r '.pull_request.title' "$EVENT_PATH")
+          title=$(jq -r '.pull_request.title' "$GITHUB_EVENT_PATH")
           {
             echo "changelog<<POC_CHANGELOG_EOF"
             echo "- $title"

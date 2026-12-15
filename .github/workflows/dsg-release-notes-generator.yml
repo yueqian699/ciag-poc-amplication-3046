@@ -1,0 +1,33 @@
+# PoC mirror of the amplication workflow step pair (flow F0004 dsg-release-notes-generator PoC).
+# Original: changelog built by mikepenz/release-changelog-builder-action@v4 from
+# PR titles (external-contributor controlled) -> unsanitized ${{ steps.changelog.outputs.changelog }} in run.
+# Here the changelog step is simulated by embedding the PR title (same data flow),
+# and the sink step is kept byte-identical to the original vulnerable line.
+name: "F0004 dsg-release-notes-generator PoC"
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  release-dsg-hotfix:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Build data-service-generator Changelog (simulates mikepenz/release-changelog-builder-action@v4)
+        id: changelog
+        env:
+          EVENT_PATH: "$GITHUB_EVENT_PATH"
+        run: |
+          # External-contributor controlled PR title flows into the changelog output,
+          # exactly as "#{{TITLE}}" in the upstream pr_template does.
+          title=$(jq -r '.pull_request.title' "$EVENT_PATH")
+          {
+            echo "changelog<<POC_CHANGELOG_EOF"
+            echo "- $title"
+            echo "POC_CHANGELOG_EOF"
+          } >> "$GITHUB_OUTPUT"
+      - name: Generate release notes artifact
+        run: |
+          echo "${{ steps.changelog.outputs.changelog }}" >> release-notes.md
+          cat release-notes.md
